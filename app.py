@@ -59,13 +59,12 @@ LIGHT_GROUPS = {
         ("Luce corridoio", "meeting_room", dict(write=(5, 1, 0), read=(5, 1, 0))),
         ("Luce tv",        "tv",           dict(write=(52, 0, 2), read=(52, 0, 2))),
     ]),
-    "Zona notte Sx": ("bed", [
+    "Zona notte Sx": ("bed_sx", [
         ("Luce camera sx",   "bed",            dict(write=(3, 1, 0), read=(3, 1, 0))),
         ("Luce comodino sx", "bedside_lamp",   dict(write=(2, 1, 0), read=(2, 1, 0))),
         ("Luce comodino dx", "bedside_lamp",   dict(write=(2, 1, 1), read=(2, 1, 1))),
     ]),
-    "Zona notte Dx": ("bed", [
-        ("Luce camera sx", "bed",       dict(write=(3, 1, 0), read=(3, 1, 0))),
+    "Zona notte Dx": ("bed_dx", [
         ("Luce camera dx", "bed",       dict(write=(5, 1, 7), read=(5, 1, 7))),
         ("Luce studio",    "desk",      dict(write=(5, 1, 6), read=(5, 1, 6))),
         ("Luce bagno",     "bathtub",   dict(write=(3, 1, 1), read=(3, 1, 1))),
