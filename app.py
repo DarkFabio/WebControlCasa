@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/home/nuk/Desktop/WebApplication/.venv/bin/python
 """
 Domotica casa - NiceGUI + Siemens S7-1200 (snap7) + webcam USB (OpenCV)
 
