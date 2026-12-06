@@ -57,9 +57,14 @@ LIGHT_GROUPS = {
         ("Luce sala 2",   "chair",      dict(write=(4, 2, 6), read=(4, 2, 6))),
         ("Luce cucina",   "kitchen",    dict(write=(4, 2, 4), read=(4, 2, 4))),
         ("Luce corridoio", "meeting_room", dict(write=(5, 1, 0), read=(5, 1, 0))),
-        ("Luce tv", "tv", dict(write=(5, 1, 0), read=(5, 1, 0))),
+        ("Luce tv",        "tv",           dict(write=(52, 0, 2), read=(52, 0, 2))),
     ]),
-    "Zona notte": ("bed", [
+    "Zona notte Sx": ("bed", [
+        ("Luce camera sx",   "bed",            dict(write=(3, 1, 0), read=(3, 1, 0))),
+        ("Luce comodino sx", "bedside_lamp",   dict(write=(2, 1, 0), read=(2, 1, 0))),
+        ("Luce comodino dx", "bedside_lamp",   dict(write=(2, 1, 1), read=(2, 1, 1))),
+    ]),
+    "Zona notte Dx": ("bed", [
         ("Luce camera sx", "bed",       dict(write=(3, 1, 0), read=(3, 1, 0))),
         ("Luce camera dx", "bed",       dict(write=(5, 1, 7), read=(5, 1, 7))),
         ("Luce studio",    "desk",      dict(write=(5, 1, 6), read=(5, 1, 6))),
@@ -81,10 +86,10 @@ PULSE_SECONDS = 0.2
 # Fari: variabile INT (DB, byte) = minuti di accensione. Il PLC fa il resto.
 # Ogni pressione aggiunge FARI_STEP minuti (max FARI_MAX).
 FARI = [
-    ("Faro nord",  (101, 0)),
-    ("Faro sud",   (101, 1)),
-    ("Faro est",   (101, 2)),
-    ("Faro ovest", (101, 3)),
+    ("Faro destro",   (101, 0)),
+    ("Faro garage",   (101, 3)),
+    ("Faro frontale", (101, 2)),
+    ("Faro retro",   (101, 1)),
 ]
 FARI_STEP, FARI_MAX = 1, 60
 
@@ -96,13 +101,9 @@ FARI_STEP, FARI_MAX = 1, 60
 # I nomi in on/off devono coincidere con quelli di LIGHT_GROUPS.
 SCENES = [
     dict(name="Spegni tutto", icon="power_settings_new", color="red-8", plc_bit=(110, 0, 0)),
-    dict(name="Sera", icon="nights_stay", color="indigo-7",
-         on=["Luce sala 1", "Luce corridoio"]),
-    dict(name="Cena", icon="restaurant", color="orange-9",
-         on=["Luce cucina", "Luce sala 2"]),
-    dict(name="Notte", icon="bedtime", color="deep-purple-8", plc_bit=(1, 5, 0)),
-    dict(name="Garage", icon="garage", color="teal-8",
-         on=["Luce garage", "Luce banco garage"]),
+    dict(name="Divano", icon="nights_stay", color="indigo-7", plc_bit=(110, 0, 5)),
+    dict(name="Buongiorno", icon="coffee", color="orange-8", plc_bit=(110, 0, 6)),
+    dict(name="DnD", icon="extension", color="deep-purple-8", plc_bit=(110, 0, 7)),
 ]
 SCENE_PULSE_SECONDS = 0.5
 
