@@ -291,16 +291,14 @@ class PLC:
         return len(pulses)
 
     def add_faro_time(self, name, db, byte, delta):
-        """delta > 0 aggiunge minuti, delta == 0 azzera."""
+        """delta > 0 aggiunge al tempo, delta == 0 azzera. Variabile BYTE (1 byte)."""
         with self.lock:
             if not self.connected and not self._connect():
                 return False
             try:
-                cur = get_int(self.client.db_read(db, byte, 2), 0)
-                new = 0 if delta == 0 else min(cur + delta, FARI_MAX)
-                data = bytearray(2)
-                set_int(data, 0, new)
-                self.client.db_write(db, byte, data)
+                cur = self.client.db_read(db, byte, 1)[0]
+                new = 0 if delta == 0 else min(cur + delta, FARI_MAX, 255)
+                self.client.db_write(db, byte, bytearray([new]))
                 return True
             except Exception as e:
                 log.warning("Errore scrittura faro: %s", e)
