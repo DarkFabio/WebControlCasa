@@ -305,6 +305,19 @@ class PLC:
                 self.connected = False
                 return False
 
+    def set_faro_time(self, name, db, byte, value):
+        """Scrive direttamente il valore (0-255) nel byte del faro."""
+        with self.lock:
+            if not self.connected and not self._connect():
+                return False
+            try:
+                self.client.db_write(db, byte, bytearray([value]))
+                return True
+            except Exception as e:
+                log.warning("Errore scrittura faro: %s", e)
+                self.connected = False
+                return False
+
 
 plc = PLC()
 
@@ -469,6 +482,21 @@ def main_page():
             ui.notify("PLC non raggiungibile", type="negative")
         poll_now.set()
 
+    async def on_faro_set(name, db, byte, value):
+        try:
+            v = int(value)
+        except (TypeError, ValueError):
+            ui.notify("Inserisci un numero", type="warning")
+            return
+        top = min(FARI_MAX, 255)
+        if v < 0 or v > top:
+            ui.notify(f"Valore limitato a 0-{top}", type="warning")
+            v = max(0, min(v, top))
+        ok = await run.io_bound(plc.set_faro_time, name, db, byte, v)
+        if not ok:
+            ui.notify("PLC non raggiungibile", type="negative")
+        poll_now.set()
+
     async def on_scene(scene):
         res = await run.io_bound(plc.run_scene, scene)
         if res is None:
@@ -511,13 +539,19 @@ def main_page():
 
         # ---- FARI ----
         with ui.tab_panel(t_fari):
-            ui.label(f"Ogni pressione aggiunge {FARI_STEP} min (max {FARI_MAX}).").classes("text-grey-5")
+            ui.label(f"Imposta il tempo (0-{FARI_MAX} min) oppure aggiungi {FARI_STEP} min alla volta.").classes("text-grey-5")
             with ui.grid(columns=1).classes("w-full gap-3 md:grid-cols-2"):
                 for name, (db, byte) in FARI:
                     with ui.card().classes("w-full"):
                         ui.label(name).classes("text-lg font-semibold")
                         lbl = ui.label("--").classes("text-3xl font-bold")
                         faro_labels[name] = lbl
+                        with ui.row().classes("w-full items-center no-wrap"):
+                            inp = ui.number(label="Minuti", value=None, min=0, max=FARI_MAX,
+                                            step=1, precision=0).props("inputmode=numeric outlined dense").classes("grow")
+                            ui.button("Imposta", icon="check",
+                                      on_click=lambda n=name, d=db, b=byte, f=inp: on_faro_set(n, d, b, f.value)
+                                      ).props("no-caps color=green-8")
                         with ui.row().classes("w-full"):
                             ui.button(f"+{FARI_STEP} min", icon="add",
                                       on_click=lambda n=name, d=db, b=byte: on_faro(n, d, b, FARI_STEP)
@@ -525,7 +559,6 @@ def main_page():
                             ui.button("Spegni", icon="power_settings_new",
                                       on_click=lambda n=name, d=db, b=byte: on_faro(n, d, b, 0)
                                       ).props("no-caps color=blue-grey-8")
-
         # ---- TELECAMERE ----
         with ui.tab_panel(t_cam):
             if not cameras:
