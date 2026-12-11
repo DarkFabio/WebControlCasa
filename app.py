@@ -131,7 +131,7 @@ def _build_ranges():
         for _, _, cfg in items:
             add(cfg["read"][0], cfg["read"][1], 1)
     for _, (db, byte) in FARI:
-        add(db, byte, 2)
+        add(db, byte, 1)
     return {db: (lo, hi - lo) for db, (lo, hi) in r.items()}
 
 
