@@ -190,7 +190,7 @@ class PLC:
                         self.lights[name] = get_bool(data, byte - start, bit)
                 for name, (db, byte) in FARI:
                     start, data = blocks[db]
-                    self.fari[name] = get_int(data, byte - start)
+                    self.fari[name] = data[byte - start]
                 self.poll_ms = int((time.time() - t0) * 1000)
             except Exception as e:
                 log.warning("Errore lettura PLC: %s", e)
