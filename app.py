@@ -111,7 +111,7 @@ SCENE_PULSE_SECONDS = 0.5
 #   - intero N             -> webcam USB collegata a questo PC (indice 0, 1, ...;
 #                             su Linux corrisponde a /dev/videoN)
 # Quelle assenti vengono ritentate ogni 5 secondi senza bloccare nulla.
-IP_RASPBERRY = "192.168.1.32"
+IP_RASPBERRY = "192.168.1.10"
 CAMERAS = [
     ("Telecamera 1", f"rtsp://{IP_RASPBERRY}:8554/cam1"),
     ("Telecamera 2", f"rtsp://{IP_RASPBERRY}:8554/cam2"),
