@@ -106,12 +106,16 @@ SCENES = [
 ]
 SCENE_PULSE_SECONDS = 0.5
 
-# Telecamere USB: (nome, indice /dev/videoN). Quelle assenti vengono ritentate
-# ogni 5 secondi senza bloccare nulla. Puoi aggiungerne quando le colleghi.
+# Telecamere: (nome, sorgente). Sorgente:
+#   - stringa "rtsp://..." -> stream di rete (Raspberry)
+#   - intero N             -> webcam USB collegata a questo PC (indice 0, 1, ...;
+#                             su Linux corrisponde a /dev/videoN)
+# Quelle assenti vengono ritentate ogni 5 secondi senza bloccare nulla.
+IP_RASPBERRY = "192.168.1.32"
 CAMERAS = [
-    ("Ingresso", 0),
-    ("Giardino", 2),
-    ("Garage",   4),
+    ("Telecamera 1", f"rtsp://{IP_RASPBERRY}:8554/cam1"),
+    ("Telecamera 2", f"rtsp://{IP_RASPBERRY}:8554/cam2"),
+    ("Webcam USB",   0),
 ]
 CAM_W, CAM_H, CAM_FPS = 640, 480, 8
 VIEW_TIMEOUT = 10   # la webcam si ferma se nessuno la guarda da questi secondi
@@ -330,11 +334,24 @@ def _placeholder(text):
     return cv2.imencode(".jpg", img)[1].tobytes()
 
 
-IP_RASPBERRY = "192.168.1.32"
-CAMERAS = [
-    ("Telecamera 1", f"rtsp://{IP_RASPBERRY}:8554/cam1"),
-    ("Telecamera 2", f"rtsp://{IP_RASPBERRY}:8554/cam2"),
-]
+def _open_capture(source):
+    """Apre una sorgente: intero = webcam USB locale, stringa = stream RTSP."""
+    if isinstance(source, int):
+        backend = cv2.CAP_DSHOW if os.name == "nt" else cv2.CAP_V4L2
+        cap = cv2.VideoCapture(source, backend)
+        if cap.isOpened():
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, CAM_W)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, CAM_H)
+            cap.set(cv2.CAP_PROP_FPS, CAM_FPS)
+    else:
+        cap = cv2.VideoCapture(
+            source, cv2.CAP_FFMPEG,
+            [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 5000,
+             cv2.CAP_PROP_READ_TIMEOUT_MSEC, 5000],
+        )
+    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+    return cap
+
 
 class Camera(threading.Thread):
     def __init__(self, name, source):
@@ -360,12 +377,7 @@ class Camera(threading.Thread):
                 if cap is None or not cap.isOpened():
                     self.online = False
                     self.jpeg = _placeholder("Connessione...")
-                    cap = cv2.VideoCapture(
-                        self.source, cv2.CAP_FFMPEG,
-                        [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 5000,
-                         cv2.CAP_PROP_READ_TIMEOUT_MSEC, 5000],
-                    )
-                    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+                    cap = _open_capture(self.source)
                     if not cap.isOpened():
                         cap.release()
                         cap = None
